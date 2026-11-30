@@ -161,7 +161,7 @@ export class Fighter {
       this.setState('jump');
     } else if (intent.jump && this.onGround) {
       this.vy = -JUMP_VELOCITY;
-      this.y += this.vy;
+      // Vertical physics below applies vy this same frame; do not add it twice.
       this.setState('jump');
     } else if (intent.block) {
       this.setState(intent.left || intent.right ? 'crouchBlock' : 'block');
