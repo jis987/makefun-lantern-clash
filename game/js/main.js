@@ -257,15 +257,21 @@ function update(dt) {
 
   if (match.screen === 'title') {
     const mouse = getMouse();
+    let started = false;
     if (mouseClicked()) {
       const hit = titleButtonAt(mouse.x, mouse.y);
-      if (hit === 'twoP') startMatch('2p');
-      else if (hit === 'cpu') startMatch('cpu');
+      if (hit === 'twoP') { startMatch('2p'); started = true; }
+      else if (hit === 'cpu') { startMatch('cpu'); started = true; }
       else if (hit === 'howto') match.screen = 'howto';
     }
-    if (keyPressed('Digit1') || keyPressed('Enter')) startMatch('2p');
-    else if (keyPressed('Digit2')) startMatch('cpu');
-    else if (keyPressed('Digit3')) match.screen = 'howto';
+    if (!started) {
+      if (keyPressed('Digit1') || keyPressed('Enter')) { startMatch('2p'); started = true; }
+      else if (keyPressed('Digit2')) { startMatch('cpu'); started = true; }
+      else if (keyPressed('Digit3')) match.screen = 'howto';
+    }
+    // A match just started: return at once. The attract demo below must NOT
+    // run over it — it would force mode='attract' (CPU-vs-CPU, no KO).
+    if (started) return;
     // The attract fight runs behind the menu.
     match.mode = 'attract';
     match.phase = 'fight';
@@ -281,7 +287,11 @@ function update(dt) {
   }
 
   if (match.screen === 'fight') {
-    if (match.paused) return;
+    if (match.paused) {
+      // The pause overlay promises Esc for the menu.
+      if (keyPressed('Escape')) toTitle();
+      return;
+    }
     if (fx.inHitstop) return;
     updateFight(dt);
     return;
@@ -349,6 +359,11 @@ function frame(now) {
 }
 
 initInput(canvas, () => ensureAudio());
+
+// Debug hook for automated playtests: ?debug=1 exposes the live match state
+// (positions, health, mode, phase) so a test can read it instead of
+// guessing from pixels. Gameplay is untouched.
+if (params.get('debug') === '1') window.__match = match;
 
 // Staged screenshots: ?shot=clash | special | ko | title.
 // The shot poses the live match through the game's own state, then the
