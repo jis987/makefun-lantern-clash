@@ -1,0 +1,37 @@
+/* Lantern Clash — page chrome. The game itself is the canvas; this just
+   centres it on a dark page and keeps the control hint readable. */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #140a18;
+  color: #ffe9c4;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+canvas {
+  width: min(960px, 96vw);
+  height: auto;
+  border: 3px solid #ffb03c;
+  border-radius: 10px;
+  box-shadow: 0 0 42px rgba(255, 122, 60, 0.35);
+  background: #241a4d;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 233, 196, 0.7);
+  text-align: center;
+}
